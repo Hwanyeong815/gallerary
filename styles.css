@@ -1263,6 +1263,79 @@ html[data-theme="light"] .hero-stage {
   display: none;
 }
 
+/* 진행중 공모전: 사진 순서 안내 */
+.order-note {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+.ongoing-modal-card .order-note {
+  margin: 0 0 14px;
+}
+
+/* 헤더 바로 아래 '투표 진행중' 띠 */
+.ongoing-ribbon.hidden {
+  display: none;
+}
+
+.ongoing-ribbon-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 10px var(--page-pad);
+  border: 0;
+  background: #c9251c;
+  color: #fff;
+  font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+.ongoing-ribbon-btn:hover {
+  background: #b01d15;
+}
+
+.ongoing-ribbon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+
+.ongoing-ribbon-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  animation: ribbonBlink 1.4s ease-in-out infinite;
+}
+
+.ongoing-ribbon-title {
+  font-weight: 600;
+}
+
+.ongoing-ribbon-cta {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes ribbonBlink {
+  50% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ongoing-ribbon-dot { animation: none; }
+}
+
 .kakao-link-btn {
   display: inline-flex;
   align-items: center;

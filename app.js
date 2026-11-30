@@ -68,6 +68,9 @@ const STRINGS = {
     statusOngoing: '진행 중',
     statusEnded: '종료',
     voteNote: '투표는 카카오톡 오픈채팅방에서 해 주세요.',
+    orderNote: '사진은 수동으로 업데이트하고 있어요. 순서는 카카오톡 오픈채팅방에 올라온 순서를 참고해 주세요.',
+    ribbonBadge: '투표 진행중',
+    ribbonCta: '작품 보러가기',
     kakaoLink: '오픈채팅방 열기',
     ongoingDesc: '작가명과 제목은 투표가 끝난 뒤 공개됩니다.',
 
@@ -173,6 +176,9 @@ const STRINGS = {
     statusOngoing: 'Ongoing',
     statusEnded: 'Closed',
     voteNote: 'Voting happens in our KakaoTalk open chat.',
+    orderNote: 'Photos are added by hand, so please follow the order posted in our KakaoTalk open chat.',
+    ribbonBadge: 'Voting now',
+    ribbonCta: 'See the entries',
     kakaoLink: 'Open the chat room',
     ongoingDesc: 'Photographers and titles are revealed after voting ends.',
 
@@ -644,7 +650,16 @@ function kakaoLinkHtml() {
 }
 
 function voteNoteHtml() {
-  return `<p class="vote-note"><span>${escapeHtml(t('voteNote'))}</span>${kakaoLinkHtml()}</p>`;
+  return `<p class="vote-note"><span>${escapeHtml(t('voteNote'))}</span>${kakaoLinkHtml()}</p>
+    <p class="order-note">${escapeHtml(t('orderNote'))}</p>`;
+}
+
+// 헤더 바로 아래 '투표 진행중' 띠 ([진행중] 폴더가 있을 때만, 누르면 출품작으로 이동)
+function updateOngoingRibbon(folder) {
+  const ribbon = document.getElementById('ongoingRibbon');
+  if (!ribbon) return;
+  ribbon.classList.toggle('hidden', !folder);
+  if (folder) document.getElementById('ongoingRibbonTitle').textContent = getFolderFullName(folder.name);
 }
 
 function navigateToOngoingFolder(folder) {
@@ -685,6 +700,7 @@ function updateOngoingPopup() {
 
   const ongoingFolder = folderCategories.find(f => isOngoingFolder(f.name)) || null;
   currentOngoingFolder = ongoingFolder;
+  updateOngoingRibbon(ongoingFolder);
 
   if (!ongoingFolder) {
     isOngoingModalOpen = false;
@@ -838,6 +854,9 @@ function removeAwardKeywords(filename) {
 // 파일명에서 명시적 순번 추출: (1), (2) 또는 맨 앞의 01_, 02_ 등
 function extractExplicitOrderNumber(filename) {
   const noExt = stripExtension(filename);
+  // 0) 파일명이 숫자뿐 (1.jpg, 02.jpg)
+  if (/^\s*\d+\s*$/.test(noExt)) return parseInt(noExt, 10);
+
   // 1) 파일명 끝의 (1), (2) 형태
   const endParen = noExt.match(/\(0*(\d+)\)\s*$/);
   if (endParen) return parseInt(endParen[1], 10);
@@ -955,8 +974,11 @@ function sortAndNumberOngoingPhotos(photos) {
     const ongoing = group.length > 0 && isOngoingFolder(group[0].folderName);
     group.sort(comparePhotosByPriority);
 
+    // 파일 이름이 모두 겹치지 않는 번호(1.jpg …)면 그 번호를 그대로 투표 번호로 씀 (중간 번호가 빠져도 밀리지 않게)
+    const fileNumbers = group.map(p => /^\s*\d+\s*(\.[a-z0-9]+)?$/i.test(p.name) ? parseInt(p.name, 10) : null);
+    const useFileNumbers = !fileNumbers.includes(null) && new Set(fileNumbers).size === group.length;
     group.forEach((p, idx) => {
-      p.contestNumber = ongoing ? idx + 1 : null;
+      p.contestNumber = ongoing ? (useFileNumbers ? fileNumbers[idx] : idx + 1) : null;
     });
     result.push(...group);
   });
@@ -1129,41 +1151,46 @@ function parseEntriesFromEmbedHtml(html) {
   return { subfolders, files, texts };
 }
 
-// 외부 중계 서버를 차례로 시도해 주소의 내용을 가져옴 (브라우저에서 드라이브를 직접 못 읽기 때문)
+// 정해진 시간 안에 답이 없으면 포기 (죽은 중계 서버를 오래 기다리지 않게)
+async function fetchTextWithTimeout(url, ms, options = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(url, { cache: 'no-store', ...options, signal: controller.signal });
+    return res.ok ? await res.text() : '';
+  } catch (e) {
+    return '';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 무료 외부 중계 서버를 차례로 시도해 주소의 내용을 가져옴 (브라우저에서 드라이브를 직접 못 읽기 때문)
+const RELAY_TIMEOUT_MS = 10000;
+
 async function fetchViaProxies(targetUrl, bustCache = false, isValid = () => true) {
   const cb = bustCache ? `&cb=${Date.now()}` : '';
-  const proxyUrls = [
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}${cb}`,
-    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
-    `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+  const relays = [
+    { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}${cb}` },
+    { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}` },
+    { url: `https://corsproxy.io/?${encodeURIComponent(targetUrl)}` }
   ];
+  // r.jina.ai는 폴더 화면(HTML)만 (txt는 HTML로 감싸서 주므로 쓰지 않음). 1분에 20번까지 무료
+  if (targetUrl.includes('/embeddedfolderview')) {
+    relays.unshift({ url: `https://r.jina.ai/${targetUrl}`, headers: { 'X-Return-Format': 'html' } });
+  }
 
-  for (const pUrl of proxyUrls) {
-    try {
-      const res = await fetch(pUrl, { cache: 'no-store' });
-      if (!res.ok) continue;
-      const text = await res.text();
-      if (text && isValid(text)) return text;
-    } catch (e) {}
+  for (const { url, headers } of relays) {
+    const text = await fetchTextWithTimeout(url, RELAY_TIMEOUT_MS, headers ? { headers } : {});
+    if (text && isValid(text)) return text;
   }
   return '';
 }
 
 async function fetchSingleFolderEmbedHtml(folderId, bustCache = false) {
   const cb = bustCache ? `&cb=${Date.now()}` : '';
-  const embedUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}${cb}#grid`;
-  const html = await fetchViaProxies(embedUrl, bustCache, text => text.includes('flip-entry'));
-  if (html) return html;
-
-  try {
-    const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(embedUrl)}${cb}`, { cache: 'no-store' });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.contents) return data.contents;
-    }
-  } catch (e) {}
-
-  return '';
+  const embedUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}${cb}`;
+  return fetchViaProxies(embedUrl, bustCache, text => text.includes('flip-entry'));
 }
 
 async function fetchDriveText(fileId, bustCache = false) {
@@ -1405,7 +1432,7 @@ function applyFiltersAndRender() {
    - 드라이브를 바로 읽을 수 있으면(API 키 또는 내 PC 서버) 최대 몇 초 기다렸다가 최신 목록으로 바로 그림
      → 예전 목록(지운 사진)이 먼저 번쩍 보이지 않음
    - 바로 못 읽으면 저장된 목록을 먼저 보여 주고, 드라이브를 다 읽은 뒤 달라졌을 때만 다시 그림
-   - 저장된 목록은 GitHub Actions가 약 10분마다 드라이브를 읽어 새로 만듦 (.github/workflows/sync-drive.yml) */
+   - 저장된 목록은 GitHub Actions가 드라이브를 읽어 새로 만듦 (10분 예약이지만 실제로는 5~9시간 간격) (.github/workflows/sync-drive.yml) */
 const LIVE_WAIT_MS = 4500;
 let driveDataSignature = '';
 
@@ -1426,20 +1453,30 @@ function getDriveDataSignature(photos, folders) {
   return rows.sort().join('|');
 }
 
+/* 저장된 목록: 사이트에 배포된 파일과 깃허브 저장소의 파일 중 더 최근 것을 씀
+   (자동 갱신이 올린 새 목록이 사이트에 다시 배포되지 않아도 보이게) */
+const REPO_CACHE_URL = 'https://raw.githubusercontent.com/Hwanyeong815/gallerary/master/drive-cache.json';
+
 async function readCachedDriveList(folderId) {
-  try {
-    const res = await fetch(`./drive-cache.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (data.ok && data.folderId === folderId && Array.isArray(data.photos) && data.photos.length > 0) {
-      return {
-        photos: data.photos,
-        folders: Array.isArray(data.folders) ? data.folders : [],
-        updatedAt: data.updatedAt || null
-      };
-    }
-  } catch (e) {}
-  return null;
+  const parse = text => {
+    try {
+      const data = JSON.parse(text);
+      if (data.ok && data.folderId === folderId && Array.isArray(data.photos) && data.photos.length > 0) {
+        return {
+          photos: data.photos,
+          folders: Array.isArray(data.folders) ? data.folders : [],
+          updatedAt: data.updatedAt || null
+        };
+      }
+    } catch (e) {}
+    return null;
+  };
+  const lists = (await Promise.all([
+    fetchTextWithTimeout(`./drive-cache.json?t=${Date.now()}`, 15000),
+    isLocalServerHost() ? '' : fetchTextWithTimeout(REPO_CACHE_URL, 2500)
+  ])).map(parse).filter(Boolean);
+  lists.sort((x, y) => (Date.parse(y.updatedAt) || 0) - (Date.parse(x.updatedAt) || 0));
+  return lists[0] || null;
 }
 
 // 드라이브를 지금 바로 읽기: API 키 → 내 PC 서버 → (새로고침 버튼일 때만) 공개 중계 서버
@@ -2504,6 +2541,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 공모전 안내 팝업: 작품 보러가기 / 닫기 / X 버튼 / 바깥 영역 클릭
   const ongoingModalBackdrop = document.getElementById('ongoingModalBackdrop');
+  document.getElementById('btnOngoingRibbon')?.addEventListener('click', () => {
+    if (currentOngoingFolder) navigateToOngoingFolder(currentOngoingFolder);
+  });
   document.getElementById('btnOngoingViewNow')?.addEventListener('click', (e) => {
     e.stopPropagation();
     dismissOngoingPopup();

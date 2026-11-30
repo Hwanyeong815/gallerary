@@ -6,8 +6,8 @@
   <title>각자의 프레임 — 사진 아카이브</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- ?v= 는 고칠 때마다 바꾸는 버전 표시: 브라우저가 예전 파일을 그대로 쓰지 않고 새 파일을 받게 함 -->
-  <link rel="stylesheet" href="./styles.css?v=20261124c" />
-  <link rel="stylesheet" href="./moods.css?v=20261124c" />
+  <link rel="stylesheet" href="./styles.css?v=20261130a" />
+  <link rel="stylesheet" href="./moods.css?v=20261130a" />
 </head>
 <body>
   <!-- 상단 메뉴 (먹색 띠). 화면 문구는 data-i18n 키로 한국어 / English 전환 -->
@@ -75,6 +75,15 @@
           </svg>
         </button>
       </div>
+    </div>
+
+    <!-- 헤더 바로 아래 '투표 진행중' 띠 ([진행중] 폴더가 있을 때만 표시) -->
+    <div id="ongoingRibbon" class="ongoing-ribbon hidden">
+      <button type="button" id="btnOngoingRibbon" class="ongoing-ribbon-btn">
+        <span class="ongoing-ribbon-badge"><span class="ongoing-ribbon-dot" aria-hidden="true"></span><span data-i18n="ribbonBadge">투표 진행중</span></span>
+        <span id="ongoingRibbonTitle" class="ongoing-ribbon-title"></span>
+        <span class="ongoing-ribbon-cta"><span data-i18n="ribbonCta">작품 보러가기</span> &rarr;</span>
+      </button>
     </div>
   </header>
 
@@ -217,6 +226,7 @@
       <p id="ongoingPopupDesc" class="ongoing-modal-desc" data-i18n-html="popupDesc">
         카카오톡 오픈채팅방에서 투표 진행 중인 사진입니다.<br />투표는 오픈채팅방에서 부탁드려요.
       </p>
+      <p class="order-note" data-i18n="orderNote">사진은 수동으로 업데이트하고 있어요. 순서는 카카오톡 오픈채팅방에 올라온 순서를 참고해 주세요.</p>
       <!-- config.js에 KAKAO_OPENCHAT_URL을 넣으면 여기에 '오픈채팅방 열기' 버튼이 생김 -->
       <div id="ongoingVoteLinkWrap" class="vote-note"></div>
       <div id="ongoingModalPreviewGrid" class="ongoing-preview-grid"></div>
@@ -249,8 +259,8 @@
   </footer>
 
   <!-- 구글 드라이브 폴더 주소 · 카카오톡 오픈채팅방 주소 설정 파일 -->
-  <script src="./config.js?v=20261124c"></script>
-  <script src="./app.js?v=20261124c"></script>
-  <script src="./moods.js?v=20261124c"></script>
+  <script src="./config.js?v=20261130a"></script>
+  <script src="./app.js?v=20261130a"></script>
+  <script src="./moods.js?v=20261130a"></script>
 </body>
 </html>
