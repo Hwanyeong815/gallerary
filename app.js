@@ -1502,7 +1502,8 @@ async function readLiveDriveList(folderId, { allowRelays = false } = {}) {
 
   if (allowRelays) {
     const result = await fetchFolderTreeViaPublicEmbed(folderId, true);
-    if (result.photos.length > 0) return result;
+    // 폴더를 하나라도 못 읽었으면(중계 서버 한도 등) 일부만 빠진 목록이라 쓰지 않음
+    if (result.photos.length > 0 && result.failed === 0) return result;
   }
   return null;
 }
