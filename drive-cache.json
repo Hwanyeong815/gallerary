@@ -1,13 +1,9 @@
 {
   "ok": true,
   "folderId": "1o3QBRz4f87QC9L-c2wuBADjgb28uUMmw",
-  "updatedAt": "2026-11-30T01:52:07.810Z",
+  "updatedAt": "2026-11-30T15:56:30.968Z",
   "count": 39,
   "folders": [
-    {
-      "id": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "name": "공식전 / 3차 공식전 선 [진행중]"
-    },
     {
       "id": "1hI_YjTlHiIQ0r7X0Nq56rvRuXd9tCHtz",
       "name": "공식전 / 1차 공식전 햇빛(후드 우승)"
@@ -15,6 +11,10 @@
     {
       "id": "1bOO6U5KwWpRZ_tHe1zxSL7OzBRHMCk8D",
       "name": "공식전 / 2차 공식전 가을(소라 우승)"
+    },
+    {
+      "id": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
+      "name": "공식전 / 3차 공식전 선 (갤럭시 우승)"
     },
     {
       "id": "1JbxS1rGoOvWkWEXRfMBjJuyKqeynAyii",
@@ -82,9 +82,9 @@
     },
     {
       "id": "1JKBqIqfjJdPMGLkkhYR-flcUs9nSThSy",
-      "name": "1.jpg",
+      "name": "1 마오.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 1,
       "uploadIndex": 1,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1JKBqIqfjJdPMGLkkhYR-flcUs9nSThSy&sz=w800",
@@ -95,9 +95,9 @@
     },
     {
       "id": "1s1Q-DZnP6VId6Ku6wc3gifhII19CllYT",
-      "name": "10.jpg",
+      "name": "10 갤럭시.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 2,
       "uploadIndex": 2,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1s1Q-DZnP6VId6Ku6wc3gifhII19CllYT&sz=w800",
@@ -108,9 +108,9 @@
     },
     {
       "id": "1oGaPMDP48HsHI5V4RyjOHg4lWAcXqMkT",
-      "name": "11.jpg",
+      "name": "11 pcm.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 3,
       "uploadIndex": 3,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1oGaPMDP48HsHI5V4RyjOHg4lWAcXqMkT&sz=w800",
@@ -121,9 +121,9 @@
     },
     {
       "id": "1FcxuIMo_5jPFtuFgEMAQBiOCcPNah134",
-      "name": "12.jpg",
+      "name": "12 후드.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 4,
       "uploadIndex": 4,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1FcxuIMo_5jPFtuFgEMAQBiOCcPNah134&sz=w800",
@@ -134,9 +134,9 @@
     },
     {
       "id": "1GoMkk_i2IpyYTIspZ9pY6vDnibAw3gmL",
-      "name": "13.jpg",
+      "name": "13 데이.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 5,
       "uploadIndex": 5,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1GoMkk_i2IpyYTIspZ9pY6vDnibAw3gmL&sz=w800",
@@ -147,9 +147,9 @@
     },
     {
       "id": "1l1v_DSjC2VCjowA4zZ1wi_F29FEhnTnD",
-      "name": "14.jpg",
+      "name": "14 소프.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 6,
       "uploadIndex": 6,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1l1v_DSjC2VCjowA4zZ1wi_F29FEhnTnD&sz=w800",
@@ -160,9 +160,9 @@
     },
     {
       "id": "1N8EH6jh5jbRlYTvvcAoDDHYKWwIHAmds",
-      "name": "15.JPG",
+      "name": "15 yj.JPG",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 7,
       "uploadIndex": 7,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1N8EH6jh5jbRlYTvvcAoDDHYKWwIHAmds&sz=w800",
@@ -173,9 +173,9 @@
     },
     {
       "id": "1t4PCRwY3xq8b_fQ_b2GwIhLc1CjoKceY",
-      "name": "2.jpg",
+      "name": "2 소라.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 8,
       "uploadIndex": 8,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1t4PCRwY3xq8b_fQ_b2GwIhLc1CjoKceY&sz=w800",
@@ -186,9 +186,9 @@
     },
     {
       "id": "1DT43p_Rna0bGeahfcra5e8x9UqcyK3zR",
-      "name": "3.jpg",
+      "name": "3 심작가.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 9,
       "uploadIndex": 9,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1DT43p_Rna0bGeahfcra5e8x9UqcyK3zR&sz=w800",
@@ -199,9 +199,9 @@
     },
     {
       "id": "1dR3Be3r_tSapZFQP0YEaCXKaYmbAXZJp",
-      "name": "4.jpg",
+      "name": "4 일상.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 10,
       "uploadIndex": 10,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1dR3Be3r_tSapZFQP0YEaCXKaYmbAXZJp&sz=w800",
@@ -212,9 +212,9 @@
     },
     {
       "id": "1SUnUxO8gNiZEEMYe_oZEpP0PxcCIyfbr",
-      "name": "5.jpg",
+      "name": "5 로드.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 11,
       "uploadIndex": 11,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1SUnUxO8gNiZEEMYe_oZEpP0PxcCIyfbr&sz=w800",
@@ -225,9 +225,9 @@
     },
     {
       "id": "1YYqHyiW0fJmlBVKusLOGZAOQOmPVIbww",
-      "name": "6.jpg",
+      "name": "6 고구마.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 12,
       "uploadIndex": 12,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1YYqHyiW0fJmlBVKusLOGZAOQOmPVIbww&sz=w800",
@@ -238,9 +238,9 @@
     },
     {
       "id": "1ScosteLsGTLCS8snT9GeJjGlw1tQjbKi",
-      "name": "7.jpg",
+      "name": "7 웰컴.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 13,
       "uploadIndex": 13,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1ScosteLsGTLCS8snT9GeJjGlw1tQjbKi&sz=w800",
@@ -251,9 +251,9 @@
     },
     {
       "id": "1O8lIdjBemm89v_e9w7FNEnoGcn7T6TLe",
-      "name": "8.jpg",
+      "name": "8 곰.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 14,
       "uploadIndex": 14,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1O8lIdjBemm89v_e9w7FNEnoGcn7T6TLe&sz=w800",
@@ -264,9 +264,9 @@
     },
     {
       "id": "1qY2_V3M_QbndrLE0Kg4TXCSyIdGwceLx",
-      "name": "9.jpg",
+      "name": "9 올로.jpg",
       "folderId": "1nxA7HsiNM2QMoR5u9AA-HqOcXdpde7Py",
-      "folderName": "공식전 / 3차 공식전 선 [진행중]",
+      "folderName": "공식전 / 3차 공식전 선 (갤럭시 우승)",
       "modifiedTime": 15,
       "uploadIndex": 15,
       "thumbUrl": "https://drive.google.com/thumbnail?id=1qY2_V3M_QbndrLE0Kg4TXCSyIdGwceLx&sz=w800",
