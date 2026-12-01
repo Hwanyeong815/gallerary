@@ -1914,7 +1914,6 @@
         const idx = list.findIndex(p => p.id === openBtn.getAttribute('data-open'));
         if (idx >= 0 && typeof openLightbox === 'function') {
           filteredPhotos = list;
-          lightboxShowAwards = false;
           openLightbox(idx);
         }
         return;
@@ -2577,7 +2576,6 @@
         const photo = photos[photoIdx];
         if (photo && typeof openLightbox === 'function') {
           filteredPhotos = photos;
-          lightboxShowAwards = false;
           openLightbox(photoIdx);
         }
         say(speaker, pickFresh(`${speaker}.flavor`, V().lines[speaker].flavor), false);

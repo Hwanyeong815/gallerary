@@ -342,8 +342,6 @@ let isOngoingModalOpen = false;
 let ongoingModalDismissedOnThisLoad = false;
 let filteredPhotos = [];
 let activePhotoIndex = 0;
-// 크게 보기에서 수상 표시를 할지 (공모전 아카이브 · 역대 수상작에서 열었을 때만)
-let lightboxShowAwards = false;
 let revealObserver = null;
 let toastTimer = null;
 
@@ -744,7 +742,6 @@ function updateOngoingPopup() {
 
         const targetIndex = filteredPhotos.findIndex(p => p.id === targetId);
         if (targetIndex !== -1) {
-          lightboxShowAwards = false;
           openLightbox(targetIndex);
         }
       });
@@ -1354,7 +1351,7 @@ async function fetchFolderTreeViaDriveApi(rootFolderId, apiKey, maxDepth = 3) {
 }
 
 /* ==========================================================================
-   6. 폴더 목차 · 갤러리 (갤러리는 감상용: 수상 표시 없음)
+   6. 폴더 목차 · 갤러리 (우승작은 회차 맨 앞 + 우승 표시)
    ========================================================================== */
 function renderFolderTabs() {
   const tabsContainer = document.getElementById('folderCategoryTabs');
@@ -1404,14 +1401,14 @@ function renderFolderTabs() {
 function applyFiltersAndRender() {
   const matched = allPhotos.filter(p => photoMatchesTab(p, selectedSubfolderId) && matchesSearchQuery(p, searchQuery));
 
-  // 갤러리 순서: 목차 순서대로 공모전별로 모으고, 공모전 안에서는 번호 · 올린 순서 (수상작을 앞에 두지 않음)
+  // 갤러리 순서: 목차 순서대로 공모전별로 모으고, 공모전 안에서는 우승작 먼저 → 번호 · 올린 순서 (진행중은 번호 순서만)
   const folderOrder = new Map(getOrderedFolders().map((f, i) => [f.id, i]));
   filteredPhotos = [...matched].sort((a, b) => {
     const fa = folderOrder.has(a.folderId) ? folderOrder.get(a.folderId) : 999;
     const fb = folderOrder.has(b.folderId) ? folderOrder.get(b.folderId) : 999;
     if (fa !== fb) return fa - fb;
     if (a.contestNumber && b.contestNumber) return a.contestNumber - b.contestNumber;
-    return compareByFileOrder(a, b);
+    return comparePhotosByPriority(a, b);
   });
 
   const badge = document.getElementById('photoCountBadge');
@@ -1640,15 +1637,15 @@ async function loadDriveFolder(folderInput, forceLive = false) {
 /* ==========================================================================
    7. 사진 카드 · 크게 보기 (모바일: 좌우로 밀어 넘기기, 아래로 당겨 닫기)
    ========================================================================== */
-// 사진 카드: 가로 프레임 + 아래 캡션. showAward는 공모전 아카이브(상세)에서만 true
+// 사진 카드: 가로 프레임 + 아래 캡션. inDetail은 공모전 상세에서만 true (회차 이름을 캡션에서 뺌)
 // delayIdx: 화면에 차례로 나타날 때의 순서 (더보기로 붙인 묶음은 그 묶음 안에서 다시 0부터)
-function renderPhotoCardHtml(photo, idx, showAward = false, delayIdx = idx) {
+function renderPhotoCardHtml(photo, idx, inDetail = false, delayIdx = idx) {
   const meta = getDisplayMeta(photo);
-  const award = showAward ? meta.awardInfo : null;
+  const award = meta.awardInfo;
   const rawFolder = photo.folderName && photo.folderName !== '기본 폴더' ? photo.folderName : '';
-  // 한 회차만 보는 화면(공모전 상세 — showAward가 true — 또는 갤러리에서 회차 탭을 고른 경우)은
+  // 한 회차만 보는 화면(공모전 상세(inDetail) 또는 갤러리에서 회차 탭을 고른 경우)은
   // 회차 이름이 이미 위에 있으니 캡션에서는 뺌
-  const singleRound = showAward ||
+  const singleRound = inDetail ||
     (currentMainView === 'gallery' && folderCategories.some(f => f.id === selectedSubfolderId));
   const folderLabel = rawFolder && !singleRound ? getFolderFullName(rawFolder) : '';
   const label = getPhotoLabel(meta);
@@ -1705,7 +1702,7 @@ function getPhotoRatio(photo) {
   return 1.5;
 }
 
-function bindPhotoCardEvents(container, photoList, showAward = false) {
+function bindPhotoCardEvents(container, photoList, inDetail = false) {
   if (!container) return;
   const observer = getRevealObserver();
 
@@ -1753,7 +1750,6 @@ function bindPhotoCardEvents(container, photoList, showAward = false) {
 
     const openFromList = () => {
       filteredPhotos = photoList;
-      lightboxShowAwards = showAward;
       openLightbox(idx);
     };
 
@@ -1779,9 +1775,9 @@ function getGridPageSize(grid) {
   return perRow * ROWS_PER_PAGE;
 }
 
-function renderPagedPhotoGrid(grid, moreWrap, photos, showAward = false) {
+function renderPagedPhotoGrid(grid, moreWrap, photos, inDetail = false) {
   if (!grid) return;
-  grid._paged = { photos, showAward, moreWrap, shown: 0 };
+  grid._paged = { photos, inDetail, moreWrap, shown: 0 };
   grid.innerHTML = '';
   appendPhotoPage(grid);
 }
@@ -1793,11 +1789,11 @@ function appendPhotoPage(grid) {
   const end = Math.min(state.photos.length, start + getGridPageSize(grid));
   const html = state.photos
     .slice(start, end)
-    .map((photo, i) => renderPhotoCardHtml(photo, start + i, state.showAward, i))
+    .map((photo, i) => renderPhotoCardHtml(photo, start + i, state.inDetail, i))
     .join('');
   grid.insertAdjacentHTML('beforeend', html);
   state.shown = end;
-  bindPhotoCardEvents(grid, state.photos, state.showAward);
+  bindPhotoCardEvents(grid, state.photos, state.inDetail);
   renderLoadMoreButton(grid);
 }
 
@@ -1882,7 +1878,7 @@ function updateLightboxContent() {
   img.setAttribute('referrerpolicy', 'no-referrer');
 
   counter.textContent = `${activePhotoIndex + 1} / ${filteredPhotos.length}`;
-  const award = lightboxShowAwards ? meta.awardInfo : null;
+  const award = meta.awardInfo;
   const awardInline = award ? `<span class="winner-badge-inline">${escapeHtml(award.shortLabel)}</span>` : '';
   const numInline = meta.numLabel ? `<span class="vote-num-badge">${escapeHtml(meta.numLabel)}</span>` : '';
   title.innerHTML = `${awardInline}${numInline}${escapeHtml(meta.isAnonymous ? '' : meta.headline)}`;
@@ -2018,7 +2014,7 @@ function setupLightboxTouchGestures() {
 }
 
 /* ==========================================================================
-   8. 공모전 아카이브 · 소마대전 · 공모전 상세 · 역대 수상작 (수상 표시는 여기서만)
+   8. 공모전 아카이브 · 소마대전 · 공모전 상세 · 역대 수상작
    ========================================================================== */
 function buildCompetitionMetadata(folder) {
   const ongoing = isOngoingFolder(folder.name);
