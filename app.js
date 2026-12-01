@@ -1163,7 +1163,7 @@ async function fetchTextWithTimeout(url, ms, options = {}) {
 }
 
 // 무료 외부 중계 서버를 차례로 시도해 주소의 내용을 가져옴 (브라우저에서 드라이브를 직접 못 읽기 때문)
-const RELAY_TIMEOUT_MS = 10000;
+const RELAY_TIMEOUT_MS = 6000;
 
 async function fetchViaProxies(targetUrl, bustCache = false, isValid = () => true) {
   const cb = bustCache ? `&cb=${Date.now()}` : '';
@@ -1187,7 +1187,7 @@ async function fetchViaProxies(targetUrl, bustCache = false, isValid = () => tru
 async function fetchSingleFolderEmbedHtml(folderId, bustCache = false) {
   const cb = bustCache ? `&cb=${Date.now()}` : '';
   const embedUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}${cb}`;
-  return fetchViaProxies(embedUrl, bustCache, text => text.includes('flip-entry'));
+  return fetchViaProxies(embedUrl, bustCache, text => text.includes('flip-entries')); // 빈 폴더도 정상 (flip-entries만 있음)
 }
 
 async function fetchDriveText(fileId, bustCache = false) {
@@ -1195,7 +1195,20 @@ async function fetchDriveText(fileId, bustCache = false) {
   return cleanDescriptionText(await fetchViaProxies(url, bustCache));
 }
 
-async function fetchFolderTreeViaPublicEmbed(rootFolderId, bustCache = false, maxDepth = 3) {
+/* 중계 서버로 폴더 읽기. known(이미 아는 목록)이 있으면 무료 한도(1분 20번)를 아끼려고
+   - skipKnown: 이름이 그대로인 끝난 회차는 다시 읽지 않고 known을 씀 (새 폴더 · 이름 바뀐 폴더 · 진행중만 읽음)
+   - 다 읽을 때도 한도에 걸려 못 읽은 회차는 known으로 대신함 */
+async function fetchFolderTreeViaPublicEmbed(rootFolderId, bustCache = false, { known = null, skipKnown = false, maxDepth = 3 } = {}) {
+  const knownFolders = new Map(((known && known.folders) || []).map(f => [f.id, f]));
+  const reusable = (folderId, folderName) => {
+    const f = knownFolders.get(folderId);
+    return Boolean(f) && f.name === folderName && !isOngoingFolder(folderName) &&
+      !known.folders.some(o => o.name.startsWith(`${folderName} / `));
+  };
+  const reuse = folderId => {
+    folders.push(knownFolders.get(folderId));
+    photos.push(...known.photos.filter(p => p.folderId === folderId));
+  };
   const photos = [];
   const folders = [];
   const visited = new Set();
@@ -1206,8 +1219,14 @@ async function fetchFolderTreeViaPublicEmbed(rootFolderId, bustCache = false, ma
     if (visited.has(folderId) || depth > maxDepth) return;
     visited.add(folderId);
 
+    if (skipKnown && reusable(folderId, folderName)) { reuse(folderId); return; }
+
     const html = await fetchSingleFolderEmbedHtml(folderId, bustCache);
-    if (!html) { failed += 1; return; }
+    if (!html) {
+      if (reusable(folderId, folderName)) reuse(folderId);
+      else failed += 1;
+      return;
+    }
 
     const { subfolders, files, texts } = parseEntriesFromEmbedHtml(html);
 
@@ -1218,8 +1237,12 @@ async function fetchFolderTreeViaPublicEmbed(rootFolderId, bustCache = false, ma
         ko ? fetchDriveText(ko.id, bustCache) : '',
         en ? fetchDriveText(en.id, bustCache) : ''
       ]);
-      if (description) folder.description = description;
-      if (descriptionEn) folder.descriptionEn = descriptionEn;
+      // txt를 못 받았으면 알고 있던 설명을 그대로 씀
+      const before = knownFolders.get(folderId) || {};
+      const descriptionKo = description || (ko && before.description);
+      const descriptionEng = descriptionEn || (en && before.descriptionEn);
+      if (descriptionKo) folder.description = descriptionKo;
+      if (descriptionEng) folder.descriptionEn = descriptionEng;
       if (!folders.some(f => f.id === folderId)) folders.push(folder);
 
       files.forEach(file => {
@@ -1238,14 +1261,13 @@ async function fetchFolderTreeViaPublicEmbed(rootFolderId, bustCache = false, ma
     }
 
     if (subfolders.length > 0 && depth < maxDepth) {
-      await Promise.all(
-        subfolders.map(sub => {
-          const subLabel = folderName && folderName !== '기본 폴더'
-            ? `${folderName} / ${sub.name}`
-            : sub.name;
-          return traverse(sub.id, subLabel, depth + 1);
-        })
-      );
+      // 새 폴더 · 진행중 폴더를 먼저 요청 (한도에 걸려도 이것부터 보이게)
+      const subs = subfolders.map(sub => ({
+        id: sub.id,
+        label: folderName && folderName !== '기본 폴더' ? `${folderName} / ${sub.name}` : sub.name
+      }));
+      subs.sort((a, b) => Number(reusable(a.id, a.label)) - Number(reusable(b.id, b.label)));
+      await Promise.all(subs.map(sub => traverse(sub.id, sub.label, depth + 1)));
     }
   }
 
@@ -1432,6 +1454,7 @@ function applyFiltersAndRender() {
    - 저장된 목록은 GitHub Actions가 드라이브를 읽어 새로 만듦 (10분 예약이지만 실제로는 5~9시간 간격) (.github/workflows/sync-drive.yml) */
 const LIVE_WAIT_MS = 4500;
 let driveDataSignature = '';
+let lastDriveData = null; // 지금 화면에 쓰는 목록 (다시 읽을 때 안 바뀐 회차를 재사용)
 
 function isLocalServerHost() {
   return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -1498,7 +1521,7 @@ async function readLiveDriveList(folderId, { allowRelays = false } = {}) {
   }
 
   if (allowRelays) {
-    const result = await fetchFolderTreeViaPublicEmbed(folderId, true);
+    const result = await fetchFolderTreeViaPublicEmbed(folderId, true, { known: lastDriveData });
     // 폴더를 하나라도 못 읽었으면(중계 서버 한도 등) 일부만 빠진 목록이라 쓰지 않음
     if (result.photos.length > 0 && result.failed === 0) return result;
   }
@@ -1525,6 +1548,7 @@ function showLoadFailed() {
 // 받아 온 목록으로 화면 전체를 다시 그림 (지금 보고 있는 화면 · 목차 선택은 그대로)
 function applyDriveData(photos, folders, updatedAt = null) {
   driveDataSignature = getDriveDataSignature(photos, folders);
+  lastDriveData = { photos, folders };
   folderCategories = sortFoldersOngoingFirst(folders);
   // 진행중 폴더 작품들을 정렬하고 1번, 2번... 고유 번호를 부여 (전체 탭 및 크게 보기에서도 동일 번호 유지)
   allPhotos = sortAndNumberOngoingPhotos(photos);
@@ -1601,7 +1625,7 @@ async function loadDriveFolder(folderInput, forceLive = false) {
     // (새 사진 · 새 폴더 · 폴더 이름의 '진행중'을 바로 반영. 폴더를 하나라도 못 읽으면 저장된 목록을 그대로 둠)
     let live = fast ? await livePromise : null;
     if (!fast) {
-      const relay = await fetchFolderTreeViaPublicEmbed(folderId, true);
+      const relay = await fetchFolderTreeViaPublicEmbed(folderId, true, { known: cached, skipKnown: true });
       if (relay.photos.length > 0 && (!cached || relay.failed === 0)) {
         const knownSizes = new Map((cached ? cached.photos : []).map(p => [p.id, p]));
         relay.photos.forEach(p => {
@@ -1631,6 +1655,45 @@ async function loadDriveFolder(folderInput, forceLive = false) {
     if (refreshBtn) {
       refreshBtn.classList.remove('is-spinning');
     }
+  }
+}
+
+/* 페이지를 열어 둔 동안 1분마다, 그리고 다른 앱·탭에서 돌아왔을 때 드라이브를 다시 확인
+   (새 폴더 · 진행중만 읽어 요청 4번 안팎. 화면이 가려져 있거나 사진을 크게 보는 중이면 쉼) */
+const LIVE_POLL_MS = 60000;
+let lastLiveCheckAt = Date.now();
+let liveCheckRunning = false;
+
+async function checkDriveChanges() {
+  const isBusy = () => {
+    const lightbox = document.getElementById('lightboxModal');
+    return document.hidden || Boolean(lightbox && !lightbox.classList.contains('hidden'));
+  };
+  if (liveCheckRunning || !lastDriveData || isBusy() || Date.now() - lastLiveCheckAt < LIVE_POLL_MS - 1000) return;
+  liveCheckRunning = true;
+  lastLiveCheckAt = Date.now();
+  try {
+    const base = lastDriveData;
+    const folderId = extractFolderId(CONFIGURED_FOLDER_URL);
+    let live;
+    if (hasFastLiveSource()) {
+      live = await readLiveDriveList(folderId);
+    } else {
+      live = await fetchFolderTreeViaPublicEmbed(folderId, true, { known: base, skipKnown: true });
+      if (live.failed > 0 || live.photos.length === 0) live = null;
+    }
+    if (!live || base !== lastDriveData || isBusy()) return;
+    if (getDriveDataSignature(live.photos, live.folders) === driveDataSignature) return;
+    const sizes = new Map(base.photos.map(p => [p.id, p]));
+    live.photos.forEach(p => {
+      const old = sizes.get(p.id);
+      if (!p.width && old && old.width && old.height) { p.width = old.width; p.height = old.height; }
+    });
+    applyDriveData(live.photos, live.folders);
+    showAppleToast(t('toastUpdated'));
+  } catch (e) {
+  } finally {
+    liveCheckRunning = false;
   }
 }
 
@@ -2482,6 +2545,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeroSpotlight();
   initCursorFollower();
   loadDriveFolder(CONFIGURED_FOLDER_URL, false);
+  setInterval(checkDriveChanges, LIVE_POLL_MS);
+  document.addEventListener('visibilitychange', checkDriveChanges);
 
   // 상단 메인 섹션 전환 메뉴
   document.getElementById('navViewGallery')?.addEventListener('click', () => switchMainView('gallery'));

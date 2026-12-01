@@ -1,9 +1,13 @@
 {
   "ok": true,
   "folderId": "1o3QBRz4f87QC9L-c2wuBADjgb28uUMmw",
-  "updatedAt": "2026-11-30T15:56:30.968Z",
-  "count": 39,
+  "updatedAt": "2026-12-01T01:51:07.826Z",
+  "count": 42,
   "folders": [
+    {
+      "id": "19QUCPhF04JFt94jga_vkG5L6Uc58TyZ1",
+      "name": "소마대전 / 10차 소마대전 망상 [진행중]"
+    },
     {
       "id": "1hI_YjTlHiIQ0r7X0Nq56rvRuXd9tCHtz",
       "name": "공식전 / 1차 공식전 햇빛(후드 우승)"
@@ -274,6 +278,45 @@
       "driveUrl": "https://drive.google.com/file/d/1qY2_V3M_QbndrLE0Kg4TXCSyIdGwceLx/view",
       "width": 200,
       "height": 266
+    },
+    {
+      "id": "10bF-j3CeK4wt1AlcSRCkIy5M2n7nSVQ1",
+      "name": "1.jpg",
+      "folderId": "19QUCPhF04JFt94jga_vkG5L6Uc58TyZ1",
+      "folderName": "소마대전 / 10차 소마대전 망상 [진행중]",
+      "modifiedTime": 1,
+      "uploadIndex": 1,
+      "thumbUrl": "https://drive.google.com/thumbnail?id=10bF-j3CeK4wt1AlcSRCkIy5M2n7nSVQ1&sz=w800",
+      "fullUrl": "https://drive.google.com/thumbnail?id=10bF-j3CeK4wt1AlcSRCkIy5M2n7nSVQ1&sz=w2000",
+      "driveUrl": "https://drive.google.com/file/d/10bF-j3CeK4wt1AlcSRCkIy5M2n7nSVQ1/view",
+      "width": 200,
+      "height": 133
+    },
+    {
+      "id": "1sP6ZnhvtU_9WZKa63v9vqtoJ7CkRiMhv",
+      "name": "2.jpg",
+      "folderId": "19QUCPhF04JFt94jga_vkG5L6Uc58TyZ1",
+      "folderName": "소마대전 / 10차 소마대전 망상 [진행중]",
+      "modifiedTime": 2,
+      "uploadIndex": 2,
+      "thumbUrl": "https://drive.google.com/thumbnail?id=1sP6ZnhvtU_9WZKa63v9vqtoJ7CkRiMhv&sz=w800",
+      "fullUrl": "https://drive.google.com/thumbnail?id=1sP6ZnhvtU_9WZKa63v9vqtoJ7CkRiMhv&sz=w2000",
+      "driveUrl": "https://drive.google.com/file/d/1sP6ZnhvtU_9WZKa63v9vqtoJ7CkRiMhv/view",
+      "width": 200,
+      "height": 133
+    },
+    {
+      "id": "19aVC6G3kQYdx-C77PuFMX2iCWNVa34XA",
+      "name": "3.jpg",
+      "folderId": "19QUCPhF04JFt94jga_vkG5L6Uc58TyZ1",
+      "folderName": "소마대전 / 10차 소마대전 망상 [진행중]",
+      "modifiedTime": 3,
+      "uploadIndex": 3,
+      "thumbUrl": "https://drive.google.com/thumbnail?id=19aVC6G3kQYdx-C77PuFMX2iCWNVa34XA&sz=w800",
+      "fullUrl": "https://drive.google.com/thumbnail?id=19aVC6G3kQYdx-C77PuFMX2iCWNVa34XA&sz=w2000",
+      "driveUrl": "https://drive.google.com/file/d/19aVC6G3kQYdx-C77PuFMX2iCWNVa34XA/view",
+      "width": 200,
+      "height": 300
     },
     {
       "id": "1yuZ2JPkoghGcMhZSjfEq7XDxP2noSt3J",
